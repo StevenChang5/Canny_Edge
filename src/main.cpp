@@ -85,54 +85,33 @@ int main(int argc, char* argv[]) {
     cap.set(CAP_PROP_FRAME_HEIGHT, HEIGHT);
 
     Mat frame, gray_frame;
-    vector<Mat> frames; 
 
     /***********************************************************
-     * Display camera feed, wait for spacebar to be pressed
+     * Continuously capture frames and run canny edge detection
+     * on the live video stream until ESC or spacebar is pressed
     ***********************************************************/
     while(true){
         cap >> frame;
         if(frame.empty()){
             break;
         }
-        imshow("Camera Feed", frame);
-        if(waitKey(10)==32){
-            break;
-        }
-    }
-    
-    /***********************************************************
-     * Capture frames from the camera
-    ***********************************************************/
-
-    /***********************************************************
-     * TODO: make the number of frames captured adjustable
-    ***********************************************************/
-    while(frames.size() < 1){
-        cap >> frame; 
         cvtColor(frame, gray_frame, COLOR_BGR2GRAY);
-        frames.push_back(gray_frame.clone());
-    }
-
-    /***********************************************************
-     * Perform canny edge detection on capture frames
-    ***********************************************************/
-    for(int i = 0; i < frames.size(); i++){
-
-        // Display image before any processing
-        imshow("Camera Feed", frames[i]);
-        waitKey(0);// 
 
         if(use_cuda){
             #ifdef ENABLE_CUDA
-                cuda_canny(frames[i].data, sigma, minVal, maxVal, frames[i].rows, frames[i].cols, show_steps);
+                cuda_canny(gray_frame.data, sigma, minVal, maxVal, gray_frame.rows, gray_frame.cols, show_steps);
             #else
                 fprintf(stderr, "ERROR: cuda not found on device\n");
                 exit(0);
             #endif
         }
         else{
-            canny(frames[i].data, sigma, minVal, maxVal, frames[i].rows, frames[i].cols, show_steps);
+            canny(gray_frame.data, sigma, minVal, maxVal, gray_frame.rows, gray_frame.cols, show_steps);
+        }
+
+        int key = waitKey(1);
+        if(key == 27 || key == 32){
+            break;
         }
     }
 
