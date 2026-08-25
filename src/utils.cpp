@@ -482,8 +482,7 @@ void canny(unsigned char* img, float sigma, int minVal, int maxVal, int height, 
     Mat final_display;
     normalize(finalMat, final_display, 0, 255, NORM_MINMAX);
     final_display.convertTo(final_display, CV_8U);
-    imshow("Nonmaximal Image", final_display);
-    waitKey(0);
+    imshow("Canny Edge Detection", final_display);
 
     chrono::duration<double> duration = stop - start;
     cout << "Execution time: " << duration.count() << " seconds\n";
